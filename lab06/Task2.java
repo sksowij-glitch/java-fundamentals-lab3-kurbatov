@@ -44,41 +44,5 @@ public class Task2 {
         return binary;
     }
 
-    public static void main(String[] args) {
-        System.out.println("=== Тестування Завдання 1 (Клас Task2) ===");
 
-        // --- Дозволені комбінації аргументів ---
-        System.out.println("\n--- Дозволені значення ---");
-
-        int test1 = 21; // приклад з умови лабораторної роботи
-        System.out.println("Число: " + test1 + " -> Двійковий вигляд: " + intToBinaryString(test1));
-
-        int test2 = 0;
-        System.out.println("Число: " + test2 + " -> Двійковий вигляд: " + intToBinaryString(test2));
-
-        int test3 = 10;
-        System.out.println("Число: " + test3 + " -> Двійковий вигляд: " + intToBinaryString(test3));
-
-        int test4 = 511;
-        System.out.println("Число: " + test4 + " -> Двійковий вигляд: " + intToBinaryString(test4));
-
-        // --- Заборонені комбінації аргументів ---
-        System.out.println("\n--- Заборонені значення (перевірка виключень) ---");
-
-        try {
-            int invalidNumber = -5;
-            System.out.println("Спроба перетворити число: " + invalidNumber);
-            intToBinaryString(invalidNumber);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Перехоплено очікуване виключення: " + e.getMessage());
-        }
-
-        try {
-            int invalidNumber = -100;
-            System.out.println("Спроба перетворити число: " + invalidNumber);
-            intToBinaryString(invalidNumber);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Перехоплено очікуване виключення: " + e.getMessage());
-        }
-    }
 }
