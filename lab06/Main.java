@@ -1,30 +1,18 @@
+
 package lab06;
 
-/**
- * Лабораторна робота №6 (Тема: String)
- * Студент: Курбатов Володимир (група ЦК-41)
- * Варіант: 8
- *
- * Відповідність варіанту:
- * - Завдання 1 (№2 за таблицею): перетворення int у двійковий рядок (Task2.java)
- * - Завдання 2 (№9 за таблицею): підрахунок комбінацій літер та цифр у реченні (Task9.java)
- */
 public class Main {
 
     public static void main(String[] args) {
-        System.out.println("==================================================");
-        System.out.println("Лабораторна робота №6 (Варіант 8): Рядки (String)");
-        System.out.println("Виконав: студент групи ЦК-41 Курбатов Володимир");
-        System.out.println("==================================================\n");
 
-        System.out.println("##################################################");
-        System.out.println("# ЧАСТИНА 1: Завдання 1 (Клас Task2)             #");
-        System.out.println("##################################################");
-        Task2.main(args);
+        int number = 21;
+        System.out.println("Число у двійковій системі: "
+                + Task2.intToBinaryString(number));
 
-        System.out.println("\n##################################################");
-        System.out.println("# ЧАСТИНА 2: Завдання 2 (Клас Task9)             #");
-        System.out.println("##################################################");
-        Task9.main(args);
+        String sentence = "The user koala757677 wrote 3 comments "
+                + "and croco181dile920 wrote 4";
+
+        System.out.println("Кількість комбінацій: "
+                + Task9.countAlphanumericWords(sentence));
     }
 }
