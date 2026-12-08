@@ -1,6 +1,7 @@
 package lab08;
 
-import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 public class Main {
 
@@ -45,13 +46,24 @@ public class Main {
         boolean hasNoMovies = db.hasActorWithoutMovies();
         System.out.println("1. Є актор без фільмів: " + (hasNoMovies ? "так" : "ні"));
 
-        List<Actor> coActors = db.getCoActors(leo);
+        Set<Actor> coActors = db.getCoActors(leo);
         System.out.println("2. Актори, які грали з " + leo.getName() + ": " + coActors);
 
         Movie maxMovie = db.findMovieWithMaxActors();
         if (maxMovie != null) {
             System.out.println("3. Фільм з найбільшою кількістю акторів: \""
                     + maxMovie.getTitle() + "\" (" + maxMovie.getActors().size() + ")");
+        }
+
+        System.out.println();
+        Movie found = db.findMovieByTitle("Початок");
+        System.out.println("4. Пошук фільму за назвою (HashMap): "
+                + (found != null ? found.getTitle() + " -> " + found.getActors() : "не знайдено"));
+
+        Map<Actor, Integer> counts = db.getActorMovieCounts();
+        System.out.println("5. Кількість фільмів кожного актора (HashMap):");
+        for (Map.Entry<Actor, Integer> entry : counts.entrySet()) {
+            System.out.println("   " + entry.getKey() + ": " + entry.getValue());
         }
     }
 }

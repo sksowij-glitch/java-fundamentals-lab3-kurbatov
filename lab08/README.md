@@ -1,12 +1,12 @@
 # Лабораторна робота №8
-**Тема:** Колекції. Списки  
+**Тема:** Колекції. Множина `HashSet`. Асоціативні масиви `Map`  
 **Виконав:** студент групи ЦК-41 Курбатов Володимир  
 **Варіант:** 8  
 
 ---
 
 ## Зміст
-1. [Опис завдань 8-го варіанту](#опис-завдань-8-го-варіанту)
+1. [Опис завдання](#опис-завдання)
 2. [Пояснення та вихідний код](#пояснення-та-вихідний-код)
    - [`Actor.java`](#actorjava)
    - [`Movie.java`](#moviejava)
@@ -17,62 +17,69 @@
 
 ---
 
-## Опис завдань 8-го варіанту
+## Опис завдання
 
-Відповідно до таблиці варіантів (варіант 8):
-* **Номер завдання:** 3 («База даних про кіно»)
-* **Класи:**
-  - **База даних про кіно** (`MovieDatabase`): список усіх фільмів, список усіх акторів;
-  - **Фільм** (`Movie`): назва, список акторів, які знялись у фільмі;
-  - **Актор** (`Actor`): ім'я, список фільмів, у яких зіграв актор.
-* **Задачі та методи перегляду колекцій:**
-  1. **Задача 1:** Визначити, чи є актор, який не зіграв у жодному фільмі — **а) нетипізований ітератор** (`Iterator`).
-  2. **Задача 2:** Скласти список акторів, з якими коли-небудь в одному фільмі грав заданий актор — **c) типізований цикл «for-each»**.
-  3. **Задача 3:** Знайти фільм з найбільшою кількістю акторів — **b) типізований ітератор** (`Iterator<Movie>`).
-
-### Вимоги до реалізації:
-1. Усі списки створені за допомогою колекцій `List` та `ArrayList` (без використання масивів).
-2. Усі списки типізовані (`List<Actor>`, `List<Movie>`).
-3. Для кожної задачі застосовано відповідний метод обходу за таблицею варіантів.
+Робота базується на реалізації лабораторної роботи №7 ([`lab07/`](../lab07/), варіант 8 — завдання 3 «База даних про кіно») з такими змінами:
+1. Усі списки `List` (`ArrayList`) у класах `Actor`, `Movie` та `MovieDatabase` замінено на множини `Set` (`HashSet`).
+2. У класах `Actor` та `Movie` перевизначено методи `equals(Object o)` і `hashCode()`, що необхідно для коректного зберігання об'єктів у `HashSet` та використання як ключів у `HashMap`.
+3. Збережено вимоги 8-го варіанта до способів обходу колекцій:
+   - **Задача 1** (`hasActorWithoutMovies`): чи є актор без фільмів — **а) нетипізований ітератор** (`Iterator`).
+   - **Задача 2** (`getCoActors`): множина акторів, з якими грав заданий актор — **c) типізований цикл `for-each`**.
+   - **Задача 3** (`findMovieWithMaxActors`): фільм з найбільшою кількістю акторів — **b) типізований ітератор** (`Iterator<Movie>`).
+4. Додано нову функціональність предметної області з використанням асоціативного масиву `Map` (`HashMap`):
+   - **Пошук фільму за назвою** (`findMovieByTitle(String title)`) через `Map<String, Movie>` (`HashMap`);
+   - **Підрахунок кількості фільмів для кожного актора** (`getActorMovieCounts()`) через `Map<Actor, Integer>` (`HashMap`).
 
 ---
 
 ## Пояснення та вихідний код
 
-Усі файли розміщені в пакеті `lab08`. Код написаний просто й зрозуміло з опорою на структуру [`lab07/`](../lab07/), без зайвих ускладнень:
-* [`Actor.java`](Actor.java) — клас актора з ім'ям та списком його фільмів (`movies`).
-* [`Movie.java`](Movie.java) — клас фільму з назвою та списком акторів (`actors`); метод `addActor(Actor actor)` одразу додає фільм і у список актора.
-* [`MovieDatabase.java`](MovieDatabase.java) — база даних, що зберігає списки фільмів та акторів і містить методи для розв'язання всіх трьох задач.
-* [`Main.java`](Main.java) — головний клас, у якому створюються тестові актори й фільми та виводяться результати роботи.
+Усі файли розміщено в пакеті `lab08`:
+* [`Actor.java`](Actor.java) — модель актора з множиною `Set<Movie> movies`, перевизначеними `equals`, `hashCode` (за полем `name`) та `toString`.
+* [`Movie.java`](Movie.java) — модель фільму з множиною `Set<Actor> actors`, перевизначеними `equals`, `hashCode` (за полем `title`) та `toString`.
+* [`MovieDatabase.java`](MovieDatabase.java) — база даних фільмів і акторів на основі `HashSet` і `HashMap`.
+* [`Main.java`](Main.java) — тестовий запуск усіх 3 задач варіанта 8 та додаткових методів на `HashMap`.
 
 ### `Actor.java`
 ```java
 package lab08;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
 
 public class Actor {
     private String name;
-    private List<Movie> movies;
+    private Set<Movie> movies;
 
     public Actor(String name) {
         this.name = name;
-        this.movies = new ArrayList<Movie>();
+        this.movies = new HashSet<Movie>();
     }
 
     public String getName() {
         return name;
     }
 
-    public List<Movie> getMovies() {
+    public Set<Movie> getMovies() {
         return movies;
     }
 
     public void addMovie(Movie movie) {
-        if (!movies.contains(movie)) {
-            movies.add(movie);
-        }
+        movies.add(movie);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Actor actor = (Actor) o;
+        return Objects.equals(name, actor.name);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(name);
     }
 
     @Override
@@ -86,31 +93,44 @@ public class Actor {
 ```java
 package lab08;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
 
 public class Movie {
     private String title;
-    private List<Actor> actors;
+    private Set<Actor> actors;
 
     public Movie(String title) {
         this.title = title;
-        this.actors = new ArrayList<Actor>();
+        this.actors = new HashSet<Actor>();
     }
 
     public String getTitle() {
         return title;
     }
 
-    public List<Actor> getActors() {
+    public Set<Actor> getActors() {
         return actors;
     }
 
     public void addActor(Actor actor) {
-        if (!actors.contains(actor)) {
-            actors.add(actor);
+        if (actors.add(actor)) {
             actor.addMovie(this);
         }
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Movie movie = (Movie) o;
+        return Objects.equals(title, movie.title);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(title);
     }
 
     @Override
@@ -124,36 +144,38 @@ public class Movie {
 ```java
 package lab08;
 
-import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
-import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 public class MovieDatabase {
-    private List<Movie> movies;
-    private List<Actor> actors;
+    private Set<Movie> movies;
+    private Set<Actor> actors;
+    private Map<String, Movie> moviesByTitle;
 
     public MovieDatabase() {
-        this.movies = new ArrayList<Movie>();
-        this.actors = new ArrayList<Actor>();
+        this.movies = new HashSet<Movie>();
+        this.actors = new HashSet<Actor>();
+        this.moviesByTitle = new HashMap<String, Movie>();
     }
 
     public void addMovie(Movie movie) {
-        if (!movies.contains(movie)) {
-            movies.add(movie);
+        if (movies.add(movie)) {
+            moviesByTitle.put(movie.getTitle(), movie);
         }
     }
 
     public void addActor(Actor actor) {
-        if (!actors.contains(actor)) {
-            actors.add(actor);
-        }
+        actors.add(actor);
     }
 
-    public List<Movie> getMovies() {
+    public Set<Movie> getMovies() {
         return movies;
     }
 
-    public List<Actor> getActors() {
+    public Set<Actor> getActors() {
         return actors;
     }
 
@@ -170,12 +192,12 @@ public class MovieDatabase {
     }
 
     // Задача 2: типізований цикл for-each (спосіб c)
-    public List<Actor> getCoActors(Actor targetActor) {
-        List<Actor> coActors = new ArrayList<Actor>();
+    public Set<Actor> getCoActors(Actor targetActor) {
+        Set<Actor> coActors = new HashSet<Actor>();
 
         for (Movie movie : targetActor.getMovies()) {
             for (Actor colleague : movie.getActors()) {
-                if (!colleague.equals(targetActor) && !coActors.contains(colleague)) {
+                if (!colleague.equals(targetActor)) {
                     coActors.add(colleague);
                 }
             }
@@ -200,6 +222,20 @@ public class MovieDatabase {
         }
         return maxMovie;
     }
+
+    // Додатково (Map): швидкий пошук фільму за назвою
+    public Movie findMovieByTitle(String title) {
+        return moviesByTitle.get(title);
+    }
+
+    // Додатково (Map): кількість фільмів для кожного актора
+    public Map<Actor, Integer> getActorMovieCounts() {
+        Map<Actor, Integer> counts = new HashMap<Actor, Integer>();
+        for (Actor actor : actors) {
+            counts.put(actor, actor.getMovies().size());
+        }
+        return counts;
+    }
 }
 ```
 
@@ -207,7 +243,8 @@ public class MovieDatabase {
 ```java
 package lab08;
 
-import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 public class Main {
 
@@ -252,13 +289,24 @@ public class Main {
         boolean hasNoMovies = db.hasActorWithoutMovies();
         System.out.println("1. Є актор без фільмів: " + (hasNoMovies ? "так" : "ні"));
 
-        List<Actor> coActors = db.getCoActors(leo);
+        Set<Actor> coActors = db.getCoActors(leo);
         System.out.println("2. Актори, які грали з " + leo.getName() + ": " + coActors);
 
         Movie maxMovie = db.findMovieWithMaxActors();
         if (maxMovie != null) {
             System.out.println("3. Фільм з найбільшою кількістю акторів: \""
                     + maxMovie.getTitle() + "\" (" + maxMovie.getActors().size() + ")");
+        }
+
+        System.out.println();
+        Movie found = db.findMovieByTitle("Початок");
+        System.out.println("4. Пошук фільму за назвою (HashMap): "
+                + (found != null ? found.getTitle() + " -> " + found.getActors() : "не знайдено"));
+
+        Map<Actor, Integer> counts = db.getActorMovieCounts();
+        System.out.println("5. Кількість фільмів кожного актора (HashMap):");
+        for (Map.Entry<Actor, Integer> entry : counts.entrySet()) {
+            System.out.println("   " + entry.getKey() + ": " + entry.getValue());
         }
     }
 }
@@ -272,57 +320,89 @@ public class Main {
 Лабораторна робота №8 (Варіант 8)
 
 1. Є актор без фільмів: так
-2. Актори, які грали з Леонардо Ді Капріо: [Бред Пітт, Марго Роббі, Кілліан Мерфі]
+2. Актори, які грали з Леонардо Ді Капріо: [Марго Роббі, Кілліан Мерфі, Бред Пітт]
 3. Фільм з найбільшою кількістю акторів: "Одного разу в Голлівуді" (3)
+
+4. Пошук фільму за назвою (HashMap): Початок -> [Кілліан Мерфі, Леонардо Ді Капріо]
+5. Кількість фільмів кожного актора (HashMap):
+   Марго Роббі: 1
+   Кілліан Мерфі: 2
+   Бред Пітт: 1
+   Роберт Дауні мол.: 1
+   Тарас Початківець: 0
+   Леонардо Ді Капріо: 2
 ```
 
 ---
 
 ## Відповіді на контрольні запитання
 
-### 1. Для чого призначений Collections Framework?
-Java Collections Framework (JCF) — це набір інтерфейсів, класів і готових алгоритмів у пакеті `java.util` для зручного зберігання та обробки груп об'єктів. Він дозволяє не писати власні динамічні структури даних з нуля, забезпечує єдині правила роботи з різними колекціями та контроль типів.
+### 1. Чим інтерфейс `Set` відрізняється від інтерфейсів `Collection` та `List`?
+* **`Collection`** — загальний кореневий інтерфейс для колекцій, що не забороняє дублікати і не гарантує порядку чи індексації.
+* **`Set`** успадковує `Collection`, але гарантує **унікальність елементів** (у множині не може бути двох елементів `e1` і `e2`, для яких `e1.equals(e2)` повертає `true`, а також не більше одного `null`).
+* На відміну від **`List`**, `Set` не має числових індексів (`get(i)`, `set(i, e)`) і не зберігає порядок вставки (за винятком окремих реалізацій, як-от `LinkedHashSet`).
 
-### 2. В чому полягає різниця між масивами та колекціями?
-* **Розмір:** у масиву довжина фіксована при створенні, а колекція динамічно змінює розмір.
-* **Типи елементів:** масив може зберігати як примітиви (`int`, `double`), так і об'єкти; колекції працюють лише з об'єктами (для примітивів потрібні обгортки `Integer`, `Double`).
-* **Можливості:** масив має лише `length` і доступ за індексом `[]`, тоді як колекції надають методи `add`, `remove`, `contains`, `size`, ітератори, сортування тощо.
+### 2. Чим `HashSet` відрізняється від `TreeSet`?
+* **`HashSet`** базується на хеш-таблиці (`HashMap` всередині). Не гарантує жодного порядку елементів, вимагає перевизначення `equals()` і `hashCode()`, допускає один `null`, виконує `add`/`remove`/`contains` у середньому за $O(1)$.
+* **`TreeSet`** базується на червоно-чорному дереві (`TreeMap` всередині). Зберігає елементи **відсортованими** (через `Comparable` або `Comparator`), не допускає `null`, виконує основні операції за $O(\log n)$.
 
-### 3. Які особливі властивості є у списків порівняно з іншими типами колекцій?
-Список (`List`) — це впорядкована колекція:
-1. Зберігає порядок додавання елементів.
-2. Дозволяє звертатися, вставляти та видаляти елементи за індексом (`get`, `set`, `add`, `remove`).
-3. Може містити однакові елементи (дублікати) та `null`, на відміну від `Set`.
+### 3. Що таке хешування, хеш, хеш-код, хеш-функція?
+* **Хешування** — це перетворення даних довільного розміру на фіксоване числове значення для швидкого пошуку та порівняння.
+* **Хеш-функція** — алгоритм/метод (у Java `hashCode()`), що приймає об'єкт і обчислює для нього число.
+* **Хеш (хеш-код)** — саме ціле число (`int`), яке повертає хеш-функція і яке використовується для визначення комірки (bucket) у хеш-таблиці.
 
-### 4. Чим списки відрізняються від масивів?
-* Список автоматично розширюється при додаванні нових елементів, а масив має сталу довжину.
-* Список — це об'єктний інтерфейс з різними реалізаціями (`ArrayList`, `LinkedList`) і підтримкою Generics, а масив — вбудована мовна конструкція.
-* У типізованих списках помилки типів виявляються ще під час компіляції.
+### 4. Яким вимогам має відповідати коректна хеш-функція?
+Згідно з контрактом `Object.hashCode()` у Java:
+1. **Детермінованість (узгодженість):** при повторному виклику `hashCode()` для одного й того самого незміненого об'єкта результат має бути однаковим протягом виконання програми.
+2. **Зв'язок з `equals()`:** якщо `a.equals(b) == true`, то обов'язково `a.hashCode() == b.hashCode()`.
+3. Якщо `a.equals(b) == false`, хеш-коди не зобов'язані бути різними (можливі колізії), але бажано, щоб вони відрізнялися для кращої швидкодії.
 
-### 5. Чим ArrayList відрізняється від LinkedList? Який з них у яких випадках краще використовувати?
-* **`ArrayList`** зберігає елементи у внутрішньому динамічному масиві `Object[]`:
-  - швидкий доступ за індексом — $O(1)$;
-  - повільна вставка/видалення на початку або в середині через зсув елементів — $O(n)$;
-  - краще використовувати, коли часто потрібно читати елементи за індексом або додавати в кінець.
-* **`LinkedList`** побудований як двозв'язний список вузлів (`prev` і `next`):
-  - швидке додавання та видалення на початку і в кінці — $O(1)$;
-  - повільний доступ за індексом — $O(n)$, і більше витрат пам'яті на посилання;
-  - краще використовувати як чергу/стек або при частих вставках/видаленнях на краях списку.
+### 5. Які властивості притаманні хорошій хеш-функції?
+* **Швидкість обчислення** (працює за сталий час, залежить лише від суттєвих полів).
+* **Рівномірний розподіл значень** (мінімізує кількість колізій, щоб елементи рівномірно розподілялися по бакетах хеш-таблиці).
+* **Використання всіх значущих полів**, що беруть участь в `equals()`.
 
-### 6. Що таке Iterator? В чому полягають переваги використання ітератора у порівнянні з класичним циклом `for (int i=0; i<collection.size(); i++)`?
-**`Iterator`** — це інтерфейс для послідовного обходу елементів будь-якої колекції за допомогою методів `hasNext()`, `next()` та `remove()`.
-* **Переваги:**
-  1. Працює з усіма колекціями, навіть тими, де немає індексів (наприклад, `Set`).
-  2. Для `LinkedList` обхід ітератором працює за $O(n)$, тоді як цикл `for` із `get(i)` — за $O(n^2)$.
-  3. Дозволяє безпечно видаляти поточний елемент під час перебору через `it.remove()` без `ConcurrentModificationException`.
+### 6. Яким критеріям мають відповідати об'єкти для того, щоб посилання на них можна було зберігати у `HashSet`?
+1. Мають коректно реалізовувати контракт методів **`equals(Object)`** і **`hashCode()`**.
+2. Поля об'єкта, що беруть участь в обчисленні `hashCode()` та `equals()`, бажано робити **незмінними (імутабельними)** на час перебування об'єкта в множині.
 
-### 7. Що таке типізовані та нетипізовані колекції?
-* **Нетипізовані:** створюються без вказання типу в `<>` (наприклад, `List list = new ArrayList();`). Елементи зберігаються як `Object`, тому при отриманні потрібне явне приведення типу, що може призвести до `ClassCastException` під час виконання.
-* **Типізовані (Generics):** вказується конкретний тип елементів (наприклад, `List<Actor> list = new ArrayList<Actor>();`). Компілятор перевіряє типи наперед, і приведення типів не потрібне.
+### 7. Які є переваги/недоліки використання `HashSet` у порівнянні з `TreeSet`?
+* **Переваги `HashSet`:**
+  - значно швидші операції пошуку, вставки та видалення — $O(1)$ у середньому проти $O(\log n)$ у `TreeSet`;
+  - не вимагає реалізації `Comparable` чи передачі `Comparator`;
+  - дозволяє зберігати `null`.
+* **Недоліки `HashSet`:**
+  - не підтримує відсортований порядок елементів;
+  - не має методів навігації по діапазонах (`first()`, `last()`, `subSet()`, `ceiling()` тощо);
+  - може потребувати перехешування (`rehash`) при зростанні розміру.
 
-### 8. Для чого потрібен інтерфейс RandomAccess?
-`RandomAccess` — це маркерний інтерфейс без методів. Він показує стандартним алгоритмам (`Collections.binarySearch`, `Collections.shuffle`), що колекція підтримує швидкий доступ за індексом за $O(1)$ (як `ArrayList`). Якщо `RandomAccess` реалізований, алгоритм перебирає елементи через `get(i)`, інакше використовує ітератор (як для `LinkedList`).
+### 8. Чим поняття `size` відрізняється від `capacity`? Чи може `size` бути більшим за `capacity`? Чи може `capacity` бути більшим за `size`?
+* **`size`** — фактична кількість елементів, які зараз зберігаються у колекції.
+* **`capacity`** — місткість внутрішнього масиву бакетів (кількість комірок хеш-таблиці).
+* **`capacity` може бути більшою за `size`** — це стандартна ситуація (наприклад, створено `HashSet` зі стартовою `capacity = 16`, а додано лише 3 елементи).
+* **`size` зазвичай не перевищує `capacity` у `HashSet`/`HashMap`**, оскільки при досягненні порогу `capacity * loadFactor` відбувається розширення таблиці (`resize` удвічі). Теоретично `size > capacity` може виникнути лише якщо задати `loadFactor > 1.0f` (тоді в один бакет потрапляє кілька елементів у вигляді списку або дерева до того, як таблиця розшириться).
 
-### 9. Чим Collection відрізняється від Collections?
-* **`Collection`** — це **інтерфейс**, базовий для колекцій (`List`, `Set`, `Queue`), який задає методи `add`, `remove`, `size`, `iterator` тощо.
-* **`Collections`** — це **утилітарний клас** зі статичними методами для обробки колекцій (`sort()`, `reverse()`, `max()`, `min()` тощо).
+### 9. Що таке `load factor` та на що і як він впливає?
+**`load factor` (коефіцієнт заповнення)** — дробове число (за замовчуванням у Java `0.75f`), яке визначає, наскільки може бути заповнена хеш-таблиця перед автоматичним збільшенням її місткості (`threshold = capacity * loadFactor`).
+* **Малий `load factor`** (наприклад, `0.25`): менше колізій і швидший пошук, але більше витрат пам'яті та частіше перехешування.
+* **Великий `load factor`** (наприклад, `0.95` або `> 1`): економиться пам'ять, але частіше виникають колізії і сповільнюється доступ. Значення `0.75` — оптимальний компроміс між часом і пам'яттю.
+
+### 10. Що таке асоціативний масив? Чим ключ відрізняється від значення?
+**Асоціативний масив (`Map`)** — структура даних, яка зберігає пари **«ключ — значення»** (`key -> value`).
+* **Ключ (`key`)** — унікальний ідентифікатор, за яким виконується пошук, вставка чи видалення елемента.
+* **Значення (`value`)** — дані, що прив'язані до конкретного ключа.
+
+### 11. Чи може в асоціативному масиві зберігатись кілька однакових ключів або однакових значень?
+* **Однакових ключів — ні:** кожен ключ у `Map` унікальний; при спробі покласти інше значення з уже існуючим ключем (`put(k, v2)`) старе значення перезаписується новим.
+* **Однакових значень — так:** різні ключі можуть вказувати на однакові (або рівні за `equals`) значення.
+
+### 12. До яких наслідків може привести зберігання неімутабельних (мутабельних) об'єктів у `HashSet`, у `HashMap` в якості ключа та у `HashMap` в якості значення?
+* **У `HashSet` або як ключ у `HashMap`:** якщо змінити поля об'єкта, від яких залежить `hashCode()` / `equals()`, уже після додавання його в колекцію, зміниться його хеш-код, але сам об'єкт залишиться у старому бакеті. У результаті `contains(obj)`, `get(obj)` і `remove(obj)` **не зможуть знайти цей об'єкт** (він «загубиться» в таблиці і спричинить витік пам'яті).
+* **Як значення у `HashMap`:** зміна об'єкта-значення **не ламає пошук** у `HashMap`, бо пошук і хешування виконуються лише за ключем (але сам змінений стан буде видно через посилання всім, хто отримає це значення).
+
+### 13. Чи можуть об'єкти без інтерфейсу `Comparable` зберігатись у `TreeMap`?
+**Так, можуть**, але тільки як **значення** (завжди), або як **ключі** — за умови, що під час створення `TreeMap` у конструктор передано зовнішній **`Comparator`** (`new TreeMap<>(comparator)`). Якщо ж `TreeMap` створено без `Comparator`, то при додаванні ключа без `Comparable` виникне виняток `ClassCastException`.
+
+### 14. Чи можуть об'єкти без інтерфейсу `Comparable` зберігатись у `HashMap`? Чи взагалі впливає на щось наявність у об'єктів інтерфейсу `Comparable` при зберіганні у `HashMap`?
+* **Так, можуть** вільно зберігатися і як ключі, і як значення, адже `HashMap` базується на `hashCode()` та `equals()`, а не на порівнянні порядку.
+* **Наявність `Comparable` у ключів впливає лише у специфічному випадку колізій (з Java 8+):** коли в одному бакеті накопичується багато ключів із різними об'єктами (кількість досягає `TREEIFY_THRESHOLD = 8` і таблиця достатньо велика), `HashMap` перетворює зв'язний список у цьому бакеті на **червоно-чорне дерево**. Якщо ключі реалізують `Comparable`, `HashMap` використовує `compareTo()` для впорядкування вузлів у дереві бакета за $O(\log k)$, що ще сильніше прискорює розв'язання колізій; якщо ні — використовує `System.identityHashCode()` як запасний порядок.

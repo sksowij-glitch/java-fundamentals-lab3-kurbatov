@@ -1,35 +1,37 @@
 package lab08;
 
-import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
-import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 public class MovieDatabase {
-    private List<Movie> movies;
-    private List<Actor> actors;
+    private Set<Movie> movies;
+    private Set<Actor> actors;
+    private Map<String, Movie> moviesByTitle;
 
     public MovieDatabase() {
-        this.movies = new ArrayList<Movie>();
-        this.actors = new ArrayList<Actor>();
+        this.movies = new HashSet<Movie>();
+        this.actors = new HashSet<Actor>();
+        this.moviesByTitle = new HashMap<String, Movie>();
     }
 
     public void addMovie(Movie movie) {
-        if (!movies.contains(movie)) {
-            movies.add(movie);
+        if (movies.add(movie)) {
+            moviesByTitle.put(movie.getTitle(), movie);
         }
     }
 
     public void addActor(Actor actor) {
-        if (!actors.contains(actor)) {
-            actors.add(actor);
-        }
+        actors.add(actor);
     }
 
-    public List<Movie> getMovies() {
+    public Set<Movie> getMovies() {
         return movies;
     }
 
-    public List<Actor> getActors() {
+    public Set<Actor> getActors() {
         return actors;
     }
 
@@ -46,12 +48,12 @@ public class MovieDatabase {
     }
 
     // Задача 2: типізований цикл for-each (спосіб c)
-    public List<Actor> getCoActors(Actor targetActor) {
-        List<Actor> coActors = new ArrayList<Actor>();
+    public Set<Actor> getCoActors(Actor targetActor) {
+        Set<Actor> coActors = new HashSet<Actor>();
 
         for (Movie movie : targetActor.getMovies()) {
             for (Actor colleague : movie.getActors()) {
-                if (!colleague.equals(targetActor) && !coActors.contains(colleague)) {
+                if (!colleague.equals(targetActor)) {
                     coActors.add(colleague);
                 }
             }
@@ -75,5 +77,19 @@ public class MovieDatabase {
             }
         }
         return maxMovie;
+    }
+
+    // Додатково (Map): швидкий пошук фільму за назвою
+    public Movie findMovieByTitle(String title) {
+        return moviesByTitle.get(title);
+    }
+
+    // Додатково (Map): кількість фільмів для кожного актора
+    public Map<Actor, Integer> getActorMovieCounts() {
+        Map<Actor, Integer> counts = new HashMap<Actor, Integer>();
+        for (Actor actor : actors) {
+            counts.put(actor, actor.getMovies().size());
+        }
+        return counts;
     }
 }
